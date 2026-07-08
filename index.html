@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LORFEPSCI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div
+      id="acquisitionOverlay"
+      class="acquisition active"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="hex-spinner" aria-hidden="true">
+        <div class="hex-core"></div>
+        <div class="hex-hand"></div>
+      </div>
+      <div class="acquisition-copy">
+        <p>ACQUIRING EXTRASOLAR GRAVITATIONAL SYSTEM PARAMETERS</p>
+        <span id="overlayStatus">NASA EXOPLANET ARCHIVE TAP BUS PENDING</span>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">
+            LOCAL OBSERVATIONAL REFERENCE FRAME EXTRASOLAR PLANETARY SYSTEM
+            CHARACTERIZATION INSTRUMENT
+          </p>
+          <h1>LORFEPSCI</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="target-control">
+            <input
+              id="targetInput"
+              autocomplete="off"
+              placeholder="KEPLER-452 b"
+              type="search"
+              aria-label="EXTRASOLAR TARGET DESIGNATION"
+            />
+            <button
+              id="targetButton"
+              class="icon-button"
+              type="button"
+              title="ASSIGN EXTRASOLAR TARGET"
+              aria-label="ASSIGN EXTRASOLAR TARGET"
+            >
+              ⌖
+            </button>
+          </div>
+          <button
+            id="refreshButton"
+            class="icon-button"
+            type="button"
+            title="REINITIATE ACQUISITION"
+            aria-label="REINITIATE ACQUISITION"
+          >
+            ⟳
+          </button>
+          <div class="status-stack" aria-live="polite">
+            <span id="archiveStatus">ARCHIVE BUS: COLD</span>
+            <span id="targetStatus">TARGET SYSTEM: UNRESOLVED</span>
+            <span id="ephemerisStatus">OCCULTATION REGISTER: PENDING</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="instrument-grid">
+        <section class="panel panel-primary" aria-labelledby="targetTitle">
+          <div class="panel-head">
+            <h2 id="targetTitle">TARGET EXTRASOLAR GRAVITATIONAL SYSTEM</h2>
+            <span id="sourceMode">SOURCE: PENDING</span>
+          </div>
+          <div class="primary-readout">
+            <span>BARYCENTRIC RANGE</span>
+            <strong id="barycentricRange">-- m</strong>
+          </div>
+          <div class="metric-grid three">
+            <div class="metric">
+              <span>PLANETARY DESIGNATION</span>
+              <strong id="planetName">--</strong>
+            </div>
+            <div class="metric">
+              <span>HOST STELLAR DESIGNATION</span>
+              <strong id="hostName">--</strong>
+            </div>
+            <div class="metric">
+              <span>CONFIRMED PLANETARY COMPONENT COUNT</span>
+              <strong id="planetCount">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="stellarTitle">
+          <div class="panel-head">
+            <h2 id="stellarTitle">HOST STELLAR RADIATIVE SOURCE</h2>
+            <span id="stellarStatus">STELLAR PARAMETERS: PENDING</span>
+          </div>
+          <div class="metric-list">
+            <div class="metric">
+              <span>HOST STELLAR MASS</span>
+              <strong id="stellarMass">-- kg</strong>
+            </div>
+            <div class="metric">
+              <span>HOST STELLAR RADIUS</span>
+              <strong id="stellarRadius">-- m</strong>
+            </div>
+            <div class="metric">
+              <span>HOST STELLAR THERMAL STATE</span>
+              <strong id="stellarTemperature">-- K</strong>
+            </div>
+            <div class="metric">
+              <span>HOST STELLAR RADIATIVE OUTPUT</span>
+              <strong id="stellarLuminosity">-- W</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="planetTitle">
+          <div class="panel-head">
+            <h2 id="planetTitle">PLANETARY PHYSICAL PARAMETER STATE</h2>
+            <span id="planetStatus">PLANETARY PARAMETERS: PENDING</span>
+          </div>
+          <div class="metric-grid two">
+            <div class="metric">
+              <span>PLANETARY MASS</span>
+              <strong id="planetMass">-- kg</strong>
+            </div>
+            <div class="metric">
+              <span>PLANETARY RADIUS</span>
+              <strong id="planetRadius">-- m</strong>
+            </div>
+            <div class="metric">
+              <span>SURFACE GRAVITATIONAL ACCELERATION</span>
+              <strong id="surfaceGravity">-- m·s⁻²</strong>
+            </div>
+            <div class="metric">
+              <span>ESTIMATED BULK DENSITY</span>
+              <strong id="bulkDensity">-- kg·m⁻³</strong>
+            </div>
+            <div class="metric">
+              <span>ESCAPE VELOCITY</span>
+              <strong id="escapeVelocity">-- m·s⁻¹</strong>
+            </div>
+            <div class="metric">
+              <span>BIOLOGICAL ACTIVITY</span>
+              <strong id="biologyState">NO DATA</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="orbitTitle">
+          <div class="panel-head">
+            <h2 id="orbitTitle">ORBITAL ENERGY AND PHASE STATE</h2>
+            <span id="orbitStatus">ORBITAL PARAMETERS: PENDING</span>
+          </div>
+          <div class="metric-grid two">
+            <div class="metric">
+              <span>ORBITAL SEMIMAJOR AXIS</span>
+              <strong id="semimajorAxis">-- m</strong>
+            </div>
+            <div class="metric">
+              <span>ORBITAL PERIOD</span>
+              <strong id="orbitalPeriod">-- s</strong>
+            </div>
+            <div class="metric">
+              <span>ORBITAL ECCENTRICITY</span>
+              <strong id="eccentricity">--</strong>
+            </div>
+            <div class="metric">
+              <span>PLANETARY RADIAL TRANSIT VELOCITY</span>
+              <strong id="orbitalVelocity">-- m·s⁻¹</strong>
+            </div>
+            <div class="metric">
+              <span>EQUILIBRIUM THERMAL STATE</span>
+              <strong id="equilibriumTemperature">-- K</strong>
+            </div>
+            <div class="metric">
+              <span>INCIDENT STELLAR FLUX</span>
+              <strong id="incidentFlux">-- W·m⁻²</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="occultationTitle">
+          <div class="panel-head">
+            <h2 id="occultationTitle">PHOTOMETRIC OCCULTATION REGISTER</h2>
+            <span id="transitDataStatus">TRANSIT EPHEMERIS: PENDING</span>
+          </div>
+          <div class="metric-list">
+            <div class="metric ominous">
+              <span>NEXT PREDICTED STELLAR FLUX ATTENUATION EVENT</span>
+              <strong id="nextTransit">-- Ms</strong>
+            </div>
+            <div class="metric">
+              <span>EXPECTED RELATIVE PHOTOMETRIC DEPRESSION</span>
+              <strong id="transitDepth">--</strong>
+            </div>
+            <div class="metric">
+              <span>OCCULTATION DURATION</span>
+              <strong id="transitDuration">-- ks</strong>
+            </div>
+            <div class="metric">
+              <span>TRANSIT TEMPORAL ORIGIN BASIS</span>
+              <strong id="transitBasis">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel impossibility-panel" aria-labelledby="impossibleTitle">
+          <div class="panel-head">
+            <h2 id="impossibleTitle">OBSERVATIONAL IMPOSSIBILITY CORE</h2>
+            <span>PHOTON ARRIVAL STATE: PRESENT LOCAL OBSERVATION</span>
+          </div>
+          <div class="metric-grid four">
+            <div class="metric">
+              <span>ELECTROMAGNETIC PROPAGATION INTERVAL</span>
+              <strong id="propagationInterval">-- Gs</strong>
+            </div>
+            <div class="metric">
+              <span>EARLIEST POSSIBLE RESPONSE-RETURN INTERVAL</span>
+              <strong id="responseInterval">-- Gs</strong>
+            </div>
+            <div class="metric">
+              <span>OBSERVED PLANETARY STATE TERRESTRIAL DATE</span>
+              <strong id="observedDate">--</strong>
+            </div>
+            <div class="metric">
+              <span>OBSERVATIONAL PRESENCE CLAIM</span>
+              <strong>RETARDED LIGHT-CONE ONLY</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel canvas-panel" aria-labelledby="canvasTitle">
+          <div class="panel-head">
+            <h2 id="canvasTitle">
+              LIQUID DIHYDROGEN MONOXIDE SURFACE-PERSISTENCE ORBITAL REGION
+            </h2>
+            <span id="annulusStatus">ANNULUS SOLUTION: PENDING</span>
+          </div>
+          <div class="annulus-stage">
+            <canvas id="systemCanvas"></canvas>
+            <div class="annulus-grid" aria-hidden="true"></div>
+            <div class="stellar-marker" aria-hidden="true"></div>
+          </div>
+          <div class="metric-grid four">
+            <div class="metric">
+              <span>POSITION RELATIVE TO THEORETICAL SURFACE-PHASE-STABILITY ANNULUS</span>
+              <strong id="annulusPosition">--</strong>
+            </div>
+            <div class="metric">
+              <span>INCIDENT RADIATIVE FLUX COMPATIBILITY</span>
+              <strong id="fluxCompatibility">--</strong>
+            </div>
+            <div class="metric">
+              <span>ATMOSPHERIC COMPOSITION</span>
+              <strong>INSUFFICIENTLY CONSTRAINED</strong>
+            </div>
+            <div class="metric">
+              <span>ARCHIVE SYSTEM COMPONENTS</span>
+              <strong id="systemComponents">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel table-panel" aria-labelledby="tableTitle">
+          <div class="panel-head">
+            <h2 id="tableTitle">ARCHIVE TARGET REGISTER</h2>
+            <span id="tableStatus">REGISTER: EMPTY</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PLANET</th>
+                  <th>HOST</th>
+                  <th>RANGE</th>
+                  <th>PERIOD</th>
+                  <th>RADIUS</th>
+                  <th>DISCOVERY MODE</th>
+                </tr>
+              </thead>
+              <tbody id="targetBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <noscript>EXTRASOLAR SYSTEM COMPUTATION CORE ABSENT</noscript>
+    <script src="app.js"></script>
+  </body>
+</html>
