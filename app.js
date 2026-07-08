@@ -2,7 +2,7 @@
   "use strict";
 
   const TAP_SYNC = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync";
-  const LOCAL_TAP_PROXY = "/tap";
+  const LOCAL_TAP_PROXY = "https://lorfepsci-tap-bus.contact-bbc.workers.dev/";
   const C = 299792458;
   const PC_M = 3.085677581491367e16;
   const AU_M = 149597870700;
@@ -54,7 +54,7 @@
       pl_trandur: 10.5,
       pl_tranmid: 2455000.0,
       pl_tranmid_systemref: "BJD_TDB",
-      tran_flag: 1
+      tran_flag: 1,
     },
     {
       pl_name: "TRAPPIST-1 e",
@@ -78,7 +78,7 @@
       pl_trandur: 0.953,
       pl_tranmid: 2457671.528,
       pl_tranmid_systemref: "BJD_TDB",
-      tran_flag: 1
+      tran_flag: 1,
     },
     {
       pl_name: "Proxima Cen b",
@@ -102,8 +102,8 @@
       pl_trandur: null,
       pl_tranmid: null,
       pl_tranmid_systemref: null,
-      tran_flag: 0
-    }
+      tran_flag: 0,
+    },
   ];
 
   const el = {
@@ -152,14 +152,14 @@
     fluxCompatibility: document.getElementById("fluxCompatibility"),
     systemComponents: document.getElementById("systemComponents"),
     tableStatus: document.getElementById("tableStatus"),
-    targetBody: document.getElementById("targetBody")
+    targetBody: document.getElementById("targetBody"),
   };
 
   const state = {
     rows: [],
     target: null,
     source: "PENDING",
-    animationHandle: 0
+    animationHandle: 0,
   };
 
   function setText(node, value) {
@@ -185,8 +185,23 @@
   }
 
   function superscript(value) {
-    const map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-    return String(value).split("").map((char) => map[char] || char).join("");
+    const map = {
+      "-": "⁻",
+      0: "⁰",
+      1: "¹",
+      2: "²",
+      3: "³",
+      4: "⁴",
+      5: "⁵",
+      6: "⁶",
+      7: "⁷",
+      8: "⁸",
+      9: "⁹",
+    };
+    return String(value)
+      .split("")
+      .map((char) => map[char] || char)
+      .join("");
   }
 
   function formatScientific(value, decimals = 3, unit = "") {
@@ -201,8 +216,10 @@
   function formatAdaptive(value, decimals = 3, unit = "") {
     if (!finite(value)) return unit ? `-- ${unit}` : "--";
     const abs = Math.abs(value);
-    if (abs !== 0 && (abs >= 100000 || abs < 0.001)) return formatScientific(value, decimals, unit);
-    const text = abs >= 1000 ? formatNumber(value, 1) : formatNumber(value, decimals);
+    if (abs !== 0 && (abs >= 100000 || abs < 0.001))
+      return formatScientific(value, decimals, unit);
+    const text =
+      abs >= 1000 ? formatNumber(value, 1) : formatNumber(value, decimals);
     return unit ? `${text} ${unit}` : text;
   }
 
@@ -220,15 +237,19 @@
       request: "doQuery",
       lang: "ADQL",
       query: query.replace(/\s+/g, " ").trim(),
-      format: "json"
+      format: "json",
     });
-    const servedOverHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+    const servedOverHttp =
+      window.location.protocol === "http:" ||
+      window.location.protocol === "https:";
     const base = servedOverHttp ? LOCAL_TAP_PROXY : TAP_SYNC;
     return `${base}?${params.toString()}`;
   }
 
   async function fetchTap(query) {
-    const response = await fetch(tapUrl(query), { headers: { accept: "application/json" } });
+    const response = await fetch(tapUrl(query), {
+      headers: { accept: "application/json" },
+    });
     if (!response.ok) throw new Error(`TAP BUS ${response.status}`);
     return response.json();
   }
@@ -236,8 +257,12 @@
   async function loadArchiveRows() {
     setText(el.overlayStatus, "PSCOMPPARS TABLE QUERY IN PROGRESS");
     const rows = await fetchTap(DEFAULT_QUERY);
-    if (!Array.isArray(rows) || rows.length === 0) throw new Error("ARCHIVE TARGET REGISTER EMPTY");
-    return { rows: rows.map(normalizeRow), source: "NASA EXOPLANET ARCHIVE TAP" };
+    if (!Array.isArray(rows) || rows.length === 0)
+      throw new Error("ARCHIVE TARGET REGISTER EMPTY");
+    return {
+      rows: rows.map(normalizeRow),
+      source: "NASA EXOPLANET ARCHIVE TAP",
+    };
   }
 
   async function searchTarget(term) {
@@ -281,23 +306,34 @@
       transitDurationHours: numberFrom(row.pl_trandur),
       transitMidpointJd: numberFrom(row.pl_tranmid),
       transitSystemRef: row.pl_tranmid_systemref || "",
-      transitFlag: numberFrom(row.tran_flag)
+      transitFlag: numberFrom(row.tran_flag),
     };
   }
 
   function sampleDataset() {
-    return { rows: SAMPLE_ROWS.map(normalizeRow), source: "SYNTHETIC FALLBACK" };
+    return {
+      rows: SAMPLE_ROWS.map(normalizeRow),
+      source: "SYNTHETIC FALLBACK",
+    };
   }
 
   function selectTarget(rows, preferred = "") {
     if (!rows.length) return null;
     const needle = preferred.trim().toLowerCase();
     if (needle) {
-      return rows.find((row) =>
-        row.planet.toLowerCase().includes(needle) || row.host.toLowerCase().includes(needle)
-      ) || rows[0];
+      return (
+        rows.find(
+          (row) =>
+            row.planet.toLowerCase().includes(needle) ||
+            row.host.toLowerCase().includes(needle),
+        ) || rows[0]
+      );
     }
-    return rows.find((row) => row.transitFlag === 1 && finite(row.transitMidpointJd)) || rows[0];
+    return (
+      rows.find(
+        (row) => row.transitFlag === 1 && finite(row.transitMidpointJd),
+      ) || rows[0]
+    );
   }
 
   function paintDataset(dataset, preferred = "") {
@@ -312,31 +348,63 @@
     if (!target) return;
     const metrics = deriveMetrics(target);
 
-    setText(el.archiveStatus, state.source.includes("SYNTHETIC") ? "ARCHIVE BUS: SYNTHETIC" : "ARCHIVE BUS: HOT");
+    setText(
+      el.archiveStatus,
+      state.source.includes("SYNTHETIC")
+        ? "ARCHIVE BUS: SYNTHETIC"
+        : "ARCHIVE BUS: HOT",
+    );
     setText(el.sourceMode, `SOURCE: ${state.source}`);
     setText(el.targetStatus, `TARGET SYSTEM: ${target.host.toUpperCase()}`);
     setText(el.planetName, target.planet);
     setText(el.hostName, target.host);
-    setText(el.planetCount, finite(target.planetCount) ? String(target.planetCount) : "--");
+    setText(
+      el.planetCount,
+      finite(target.planetCount) ? String(target.planetCount) : "--",
+    );
     setText(el.barycentricRange, formatScientific(metrics.distanceM, 3, "m"));
     setText(el.stellarMass, formatScientific(metrics.stellarMassKg, 3, "kg"));
     setText(el.stellarRadius, formatScientific(metrics.stellarRadiusM, 3, "m"));
     setText(el.stellarTemperature, formatAdaptive(target.stellarTeffK, 2, "K"));
-    setText(el.stellarLuminosity, formatScientific(metrics.stellarLuminosityW, 3, "W"));
+    setText(
+      el.stellarLuminosity,
+      formatScientific(metrics.stellarLuminosityW, 3, "W"),
+    );
     setText(el.stellarStatus, "STELLAR PARAMETERS: RESOLVED");
 
     setText(el.planetMass, formatScientific(metrics.planetMassKg, 3, "kg"));
     setText(el.planetRadius, formatScientific(metrics.planetRadiusM, 3, "m"));
-    setText(el.surfaceGravity, formatAdaptive(metrics.surfaceGravity, 3, "m·s⁻²"));
+    setText(
+      el.surfaceGravity,
+      formatAdaptive(metrics.surfaceGravity, 3, "m·s⁻²"),
+    );
     setText(el.bulkDensity, formatAdaptive(metrics.bulkDensity, 3, "kg·m⁻³"));
-    setText(el.escapeVelocity, formatAdaptive(metrics.escapeVelocity, 3, "m·s⁻¹"));
-    setText(el.planetStatus, "PLANETARY PARAMETERS: " + (finite(metrics.planetMassKg) && finite(metrics.planetRadiusM) ? "RESOLVED" : "SPARSE"));
+    setText(
+      el.escapeVelocity,
+      formatAdaptive(metrics.escapeVelocity, 3, "m·s⁻¹"),
+    );
+    setText(
+      el.planetStatus,
+      "PLANETARY PARAMETERS: " +
+        (finite(metrics.planetMassKg) && finite(metrics.planetRadiusM)
+          ? "RESOLVED"
+          : "SPARSE"),
+    );
 
     setText(el.semimajorAxis, formatScientific(metrics.semimajorM, 3, "m"));
     setText(el.orbitalPeriod, formatSeconds(metrics.orbitalPeriodS));
-    setText(el.eccentricity, finite(target.eccentricity) ? formatNumber(target.eccentricity, 4) : "--");
-    setText(el.orbitalVelocity, formatAdaptive(metrics.orbitalVelocity, 3, "m·s⁻¹"));
-    setText(el.equilibriumTemperature, formatAdaptive(target.equilibriumK, 2, "K"));
+    setText(
+      el.eccentricity,
+      finite(target.eccentricity) ? formatNumber(target.eccentricity, 4) : "--",
+    );
+    setText(
+      el.orbitalVelocity,
+      formatAdaptive(metrics.orbitalVelocity, 3, "m·s⁻¹"),
+    );
+    setText(
+      el.equilibriumTemperature,
+      formatAdaptive(target.equilibriumK, 2, "K"),
+    );
     setText(el.incidentFlux, formatAdaptive(metrics.incidentFlux, 3, "W·m⁻²"));
     setText(el.orbitStatus, "ORBITAL PARAMETERS: RESOLVED");
 
@@ -353,19 +421,37 @@
     const distanceM = target.distancePc * PC_M;
     const stellarMassKg = target.stellarMassSolar * SOLAR_MASS_KG;
     const stellarRadiusM = target.stellarRadiusSolar * SOLAR_RADIUS_M;
-    const stellarLuminosityW = 10 ** target.stellarLumLogSolar * SOLAR_LUMINOSITY_W;
+    const stellarLuminosityW =
+      10 ** target.stellarLumLogSolar * SOLAR_LUMINOSITY_W;
     const planetMassKg = target.planetMassEarth * EARTH_MASS_KG;
     const planetRadiusM = target.planetRadiusEarth * EARTH_RADIUS_M;
     const semimajorM = target.semimajorAu * AU_M;
     const orbitalPeriodS = target.orbitalPeriodDays * DAY_S;
-    const surfaceGravity = finite(planetMassKg) && finite(planetRadiusM) ? G * planetMassKg / planetRadiusM ** 2 : NaN;
-    const bulkDensity = finite(planetMassKg) && finite(planetRadiusM) ? planetMassKg / (4 / 3 * Math.PI * planetRadiusM ** 3) : NaN;
-    const escapeVelocity = finite(planetMassKg) && finite(planetRadiusM) ? Math.sqrt(2 * G * planetMassKg / planetRadiusM) : NaN;
-    const orbitalVelocity = finite(semimajorM) && finite(orbitalPeriodS) ? 2 * Math.PI * semimajorM / orbitalPeriodS : NaN;
-    const incidentFlux = finite(target.insolEarth) ? target.insolEarth * SOLAR_FLUX_EARTH :
-      (finite(stellarLuminosityW) && finite(semimajorM) ? stellarLuminosityW / (4 * Math.PI * semimajorM ** 2) : NaN);
+    const surfaceGravity =
+      finite(planetMassKg) && finite(planetRadiusM)
+        ? (G * planetMassKg) / planetRadiusM ** 2
+        : NaN;
+    const bulkDensity =
+      finite(planetMassKg) && finite(planetRadiusM)
+        ? planetMassKg / ((4 / 3) * Math.PI * planetRadiusM ** 3)
+        : NaN;
+    const escapeVelocity =
+      finite(planetMassKg) && finite(planetRadiusM)
+        ? Math.sqrt((2 * G * planetMassKg) / planetRadiusM)
+        : NaN;
+    const orbitalVelocity =
+      finite(semimajorM) && finite(orbitalPeriodS)
+        ? (2 * Math.PI * semimajorM) / orbitalPeriodS
+        : NaN;
+    const incidentFlux = finite(target.insolEarth)
+      ? target.insolEarth * SOLAR_FLUX_EARTH
+      : finite(stellarLuminosityW) && finite(semimajorM)
+        ? stellarLuminosityW / (4 * Math.PI * semimajorM ** 2)
+        : NaN;
     const lightSeconds = distanceM / C;
-    const observedDate = finite(lightSeconds) ? new Date(Date.now() - lightSeconds * 1000).toISOString().slice(0, 10) : "--";
+    const observedDate = finite(lightSeconds)
+      ? new Date(Date.now() - lightSeconds * 1000).toISOString().slice(0, 10)
+      : "--";
     return {
       distanceM,
       stellarMassKg,
@@ -381,7 +467,7 @@
       orbitalVelocity,
       incidentFlux,
       lightSeconds,
-      observedDate
+      observedDate,
     };
   }
 
@@ -390,25 +476,52 @@
     const depthFraction = target.transitDepthPercent / 100;
     if (!transit || !finite(target.orbitalPeriodDays)) {
       setText(el.nextTransit, "NO ARCHIVE EPHEMERIS");
-      setText(el.transitDepth, finite(depthFraction) ? formatNumber(depthFraction, 6) : "--");
-      setText(el.transitDuration, finite(target.transitDurationHours) ? formatSeconds(target.transitDurationHours * 3600) : "-- ks");
+      setText(
+        el.transitDepth,
+        finite(depthFraction) ? formatNumber(depthFraction, 6) : "--",
+      );
+      setText(
+        el.transitDuration,
+        finite(target.transitDurationHours)
+          ? formatSeconds(target.transitDurationHours * 3600)
+          : "-- ks",
+      );
       setText(el.transitBasis, "NON-TRANSITING OR INSUFFICIENTLY CONSTRAINED");
       setText(el.ephemerisStatus, "OCCULTATION REGISTER: SPARSE");
       setText(el.transitDataStatus, "TRANSIT EPHEMERIS: ABSENT");
       return;
     }
-    setText(el.nextTransit, formatSeconds((transit.date.getTime() - Date.now()) / 1000));
-    setText(el.transitDepth, finite(depthFraction) ? formatNumber(depthFraction, 6) : "--");
-    setText(el.transitDuration, finite(target.transitDurationHours) ? formatSeconds(target.transitDurationHours * 3600) : "-- ks");
+    setText(
+      el.nextTransit,
+      formatSeconds((transit.date.getTime() - Date.now()) / 1000),
+    );
+    setText(
+      el.transitDepth,
+      finite(depthFraction) ? formatNumber(depthFraction, 6) : "--",
+    );
+    setText(
+      el.transitDuration,
+      finite(target.transitDurationHours)
+        ? formatSeconds(target.transitDurationHours * 3600)
+        : "-- ks",
+    );
     setText(el.transitBasis, target.transitSystemRef || "ARCHIVE TIME BASIS");
     setText(el.ephemerisStatus, "OCCULTATION REGISTER: RESOLVED");
     setText(el.transitDataStatus, `TRANSIT EPHEMERIS: CYCLE ${transit.cycle}`);
   }
 
   function nextTransit(target) {
-    if (!finite(target.transitMidpointJd) || !finite(target.orbitalPeriodDays) || target.orbitalPeriodDays <= 0) return null;
+    if (
+      !finite(target.transitMidpointJd) ||
+      !finite(target.orbitalPeriodDays) ||
+      target.orbitalPeriodDays <= 0
+    )
+      return null;
     const nowJd = Date.now() / 86400000 + JD_UNIX_EPOCH;
-    const cycle = Math.max(0, Math.ceil((nowJd - target.transitMidpointJd) / target.orbitalPeriodDays));
+    const cycle = Math.max(
+      0,
+      Math.ceil((nowJd - target.transitMidpointJd) / target.orbitalPeriodDays),
+    );
     const nextJd = target.transitMidpointJd + cycle * target.orbitalPeriodDays;
     const date = new Date((nextJd - JD_UNIX_EPOCH) * 86400000);
     return { cycle, date };
@@ -431,7 +544,10 @@
     }
     setText(el.annulusPosition, stateText);
     setText(el.fluxCompatibility, fluxText);
-    setText(el.systemComponents, `${finite(target.starCount) ? target.starCount : "--"} STELLAR / ${finite(target.planetCount) ? target.planetCount : "--"} PLANETARY`);
+    setText(
+      el.systemComponents,
+      `${finite(target.starCount) ? target.starCount : "--"} STELLAR / ${finite(target.planetCount) ? target.planetCount : "--"} PLANETARY`,
+    );
     setText(el.annulusStatus, "ANNULUS SOLUTION: MODEL-DEPENDENT");
   }
 
@@ -445,7 +561,7 @@
         formatAdaptive(row.distancePc * PC_M, 3, "m"),
         formatSeconds(row.orbitalPeriodDays * DAY_S),
         formatAdaptive(row.planetRadiusEarth * EARTH_RADIUS_M, 3, "m"),
-        row.discoveryMethod
+        row.discoveryMethod,
       ].forEach((value) => {
         const td = document.createElement("td");
         td.textContent = value;
@@ -477,7 +593,10 @@
     const starY = h * 0.5;
     const target = state.target;
     const maxOrbit = Math.max(0.05, target?.semimajorAu || 1);
-    const orbitRadius = Math.min(w * 0.7, Math.max(90, Math.log10(maxOrbit + 1.12) * w * 0.95));
+    const orbitRadius = Math.min(
+      w * 0.7,
+      Math.max(90, Math.log10(maxOrbit + 1.12) * w * 0.95),
+    );
     const phase = timestamp / 1800;
     const planetX = starX + orbitRadius;
     const planetY = starY + Math.sin(phase) * 28;
@@ -490,8 +609,14 @@
       ctx.stroke();
     }
 
-    const inner = Math.min(w * 0.72, Math.log10((0.35 ** -0.5) + 1.12) * w * 0.36);
-    const outer = Math.min(w * 0.78, Math.log10((1.8 ** -0.5) + 1.12) * w * 0.68 + 120);
+    const inner = Math.min(
+      w * 0.72,
+      Math.log10(0.35 ** -0.5 + 1.12) * w * 0.36,
+    );
+    const outer = Math.min(
+      w * 0.78,
+      Math.log10(1.8 ** -0.5 + 1.12) * w * 0.68 + 120,
+    );
     ctx.beginPath();
     ctx.ellipse(starX, starY, outer, outer * 0.28, 0, 0, Math.PI * 2);
     ctx.ellipse(starX, starY, inner, inner * 0.28, 0, 0, Math.PI * 2);
@@ -499,7 +624,15 @@
     ctx.fill("evenodd");
 
     ctx.beginPath();
-    ctx.ellipse(starX, starY, orbitRadius, orbitRadius * 0.28, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      starX,
+      starY,
+      orbitRadius,
+      orbitRadius * 0.28,
+      0,
+      0,
+      Math.PI * 2,
+    );
     ctx.strokeStyle = "rgba(255, 204, 98, 0.72)";
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -513,9 +646,12 @@
     ctx.shadowBlur = 0;
 
     for (let index = 0; index < 44; index += 1) {
-      const x = (index * 73 + timestamp / (14 + index % 5)) % w;
+      const x = (index * 73 + timestamp / (14 + (index % 5))) % w;
       const y = (index * 41 + Math.sin(timestamp / 1000 + index) * 18) % h;
-      ctx.fillStyle = index % 7 === 0 ? "rgba(255, 204, 98, 0.76)" : "rgba(238, 244, 223, 0.38)";
+      ctx.fillStyle =
+        index % 7 === 0
+          ? "rgba(255, 204, 98, 0.76)"
+          : "rgba(238, 244, 223, 0.38)";
       ctx.fillRect(x, y, 1.4, 1.4);
     }
 
@@ -572,7 +708,9 @@
     state.animationHandle = requestAnimationFrame(animate);
   }
 
-  el.refreshButton.addEventListener("click", () => initialize(el.targetInput.value.trim()));
+  el.refreshButton.addEventListener("click", () =>
+    initialize(el.targetInput.value.trim()),
+  );
   el.targetButton.addEventListener("click", assignTarget);
   el.targetInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter") assignTarget();
